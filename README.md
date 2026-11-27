@@ -198,6 +198,19 @@ click deployment "https://github.com/chrissxMedia/deployment" _blank
 
 ## Software
 
+### SSH bans on ruby and tobias
+
+Both hosts use [SSHGuard](sshguard/) to detect SSH failures and block inbound
+traffic from banned sources. IPv6 bans cover a `/64`. SSHGuard 2.6 also counts
+failures across the prefix.
+
+To apply the config to an existing host, run from the repository root:
+
+```sh
+sudo apt install sshguard nftables
+sudo sh sshguard/install.sh
+```
+
 ### ruby (fka. Project NEV)
 
 [`cloud-init`](ruby/nev.yaml) automatically installs:
