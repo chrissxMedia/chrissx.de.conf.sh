@@ -198,6 +198,23 @@ click deployment "https://github.com/chrissxMedia/deployment" _blank
 
 ## Software
 
+### SSH bans on ruby and tobias
+
+Both hosts use [SSHGuard](sshguard/) to detect SSH failures. The stock firewall
+backend blocks traffic addressed to the host. Docker traffic forwarded to
+containers bypasses these bans. IPv6 bans cover a `/64`. SSHGuard 2.6 also
+counts failures across the prefix.
+
+To apply the config to an existing host, run from the repository root:
+
+```sh
+sudo apt install sshguard nftables
+sudo sh sshguard/install.sh
+```
+
+After `rosenhof.chrissx.de` changes address, restart SSHGuard on both hosts
+with `sudo systemctl restart sshguard` to refresh the whitelist.
+
 ### ruby (fka. Project NEV)
 
 [`cloud-init`](ruby/nev.yaml) automatically installs:
