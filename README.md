@@ -186,6 +186,7 @@ click deployment "https://github.com/chrissxMedia/deployment" _blank
 | CNAME | `elonisnwichser.de`            | `ruby.chrissx.de`             |
 | CNAME | `emilycatgirl.de`              | `ruby.chrissx.de`             |
 | CNAME | `fuxgames.com`                 | `ruby.chrissx.de`             |
+| CNAME | `trains.fuxgames.com`          | `fuxgames.com`                |
 | CNAME | `gock.dev`                     | `ruby.chrissx.de`             |
 | CNAME | `kinkcheck.top`                | `ruby.chrissx.de`             |
 | CNAME | `bottom.kinkcheck.top`         | `kinkcheck.top`               |
