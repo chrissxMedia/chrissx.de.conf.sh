@@ -39,6 +39,9 @@ sudo systemctl enable --now backup.timer
 
 ## Deploy
 
+Before starting Compose, put the [required mail files](../ali/README.md),
+including `aliases`, in `/var/mail`.
+
 ```sh
 sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server
 docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
