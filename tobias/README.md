@@ -1,7 +1,6 @@
 # tobias
 
-Most of tobias in one compose project. It replaced the nginx with caddy. ali
-still runs separately.
+Most of tobias runs in one Compose project.
 
 Run the shell commands below as root. Enter a root shell with `sudo -i`.
 
