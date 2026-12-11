@@ -34,10 +34,6 @@ services:
       - /var/inventree/app/media:/srv/inventree/media:ro
       - /var/caddy/data:/data
       - /var/caddy/config:/config
-    logging:
-      driver: journald
-      options:
-        tag: "{{.Name}}"
     restart: unless-stopped
     pull_policy: always
   bucket:
