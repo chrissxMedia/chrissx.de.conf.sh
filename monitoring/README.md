@@ -80,8 +80,9 @@ instances.
 
 Public HTTP checks follow ruby's nginx config and tobias's TLS names, reject
 4xx/5xx, and check TLS. Metrics endpoints cover erwin, jasmin, redirector,
-Docker and BUcKET (no history or per-container state). Mail checks TCP
-25/465/587/143/993, so they do not test mail delivery. Only tobias checks
+Docker and BUcKET (no history or per-container state). Mail runs an SMTP check
+on port 25 (tobias only, verifying STARTTLS and the TLS certificate) and TCP
+checks on 465/587/143/993; none test mail delivery. Only tobias checks
 Mumble TCP at `op.chrissx.de:64738`. tobias also checks Home Assistant and
 InvenTree, plus its direct Docker and BUcKET endpoints. Jana is excluded; nginx
 `stub_status` is not Prometheus format.
