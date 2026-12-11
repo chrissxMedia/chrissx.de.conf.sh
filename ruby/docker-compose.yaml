@@ -159,6 +159,10 @@ services:
       - /var/deployment/conf/nginx/conf.d:/etc/nginx/conf.d:ro
       - cert-data:/etc/letsencrypt:ro
       - /var/deployment/dist:/var/www:ro
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
     restart: unless-stopped
     pull_policy: always
 
