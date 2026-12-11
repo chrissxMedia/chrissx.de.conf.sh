@@ -81,19 +81,20 @@ instances.
 Public HTTP checks follow ruby's nginx config and tobias's TLS names, reject
 4xx/5xx, and check TLS. Metrics endpoints cover erwin, jasmin, redirector,
 Docker and BUcKET (no history or per-container state). Mail runs an SMTP check
-on port 25 (tobias only, verifying STARTTLS and the TLS certificate) and TCP
-checks on 465/587/143/993; none test mail delivery. Only tobias checks
-Mumble TCP at `op.chrissx.de:64738`. tobias also checks Home Assistant and
-InvenTree, plus its direct Docker and BUcKET endpoints. Jana is excluded; nginx
-`stub_status` is not Prometheus format.
+on port 25 (tobias only, verifying the TLS certificate whenever the server
+advertises STARTTLS) and TCP checks on 465/587/143/993; none test mail
+delivery. Only tobias checks Mumble TCP at `op.chrissx.de:64738`. tobias also
+checks Home Assistant and InvenTree, plus its direct Docker and BUcKET
+endpoints. Jana is excluded; nginx `stub_status` is not Prometheus format.
 
 ## Managing
 
 Deploy the same revision to both hosts. Restart AutoKuma after `autokuma.toml`
-changes, recreate after `.env`. Filenames are monitor IDs, so renames create
-new monitors and delete the old ones. Update status pages after renames. Check
-the monitor mounts before starting AutoKuma. Missing files cause deletion. UI
-edits to managed objects are overwritten.
+changes, recreate after `.env`. Filenames are monitor IDs, so renames and
+monitor type changes delete and recreate monitors (dropping history and
+status-page membership). Update status pages after renames or type changes.
+Check the monitor mounts before starting AutoKuma. Missing files cause
+deletion. UI edits to managed objects are overwritten.
 
 The two `group.toml` files assign notification providers. New channels need
 a notification file, credentials, and an entry in the relevant group list.
