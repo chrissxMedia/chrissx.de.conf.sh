@@ -77,6 +77,10 @@ services:
       - /var/deployment/dist:/srv/dist:ro
       - /var/deployment/data/caddy-data:/data
       - /var/deployment/data/caddy-config:/config
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
     restart: unless-stopped
     pull_policy: always
 

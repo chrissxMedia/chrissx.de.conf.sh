@@ -21,6 +21,10 @@ fuxgames.com www.fuxgames.com {
 	import static fux
 }
 
+trains.fuxgames.com {
+	import static trains
+}
+
 screwed.chrissx.de {
 	import static screwed
 }
