@@ -14,7 +14,8 @@ subgraph rosenhof["Rosenhof (cM Infra)<br/>192.168.178.0/24"]
       simon
       caddy
       deploymenttobias[deployment]
-      ali
+      dovecot
+      benni -- "SASL and LMTP" --> dovecot
       murmur
       home-assistant -- 5580 --> matter-server
       inventree
@@ -72,7 +73,8 @@ simon --> nginxruby
 
 internet(Users)
 internet -- "443, 80" --> caddy
-internet -- "993, 143, 587, 465, 25" --> ali
+internet -- "993, 143" --> dovecot
+internet -- "587, 465, 25" --> benni
 internet -- 64738 --> murmur
 internet -- 443 --> nginxruby
 internet -- 80 --> redirector
@@ -96,7 +98,8 @@ class ruby server
 click simon "https://github.com/chrissxMedia/chrissx.de.conf.sh/tree/master/simon" _blank
 click caddy "https://github.com/caddyserver/caddy" _blank
 click deploymenttobias "https://github.com/chrissxMedia/deployment" _blank
-click ali "https://github.com/chrissxMedia/chrissx.de.conf.sh/tree/master/ali" _blank
+click dovecot "https://github.com/chrissxMedia/chrissx.de.conf.sh/tree/master/ali" _blank
+click benni "https://github.com/chrissxMedia/chrissx.de.conf.sh/tree/master/benni" _blank
 click murmur "https://github.com/mumble-voip/mumble-docker" _blank
 click home-assistant "https://github.com/home-assistant/core" _blank
 click matter-server "https://github.com/matter-js/matterjs-server" _blank

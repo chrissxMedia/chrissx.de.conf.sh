@@ -16,7 +16,7 @@ smtp_sasl_security_options = noplaintext noanonymous
 smtp_tls_mandatory_protocols = >=TLSv1.2
 smtp_tls_protocols = >=TLSv1.2
 smtp_tls_security_level = may
-smtpd_banner = $myhostname ESMTP $mail_name (chrissx Media ali)
+smtpd_banner = $myhostname ESMTP $mail_name (chrissx Media benni)
 smtpd_helo_required = yes
 smtpd_milters = inet:localhost:12301
 smtpd_delay_reject = yes
@@ -27,7 +27,7 @@ smtpd_recipient_restrictions = permit_sasl_authenticated, permit_mynetworks, rej
 smtpd_reject_footer = \c. For assistance, contact Pixel by any means listed at <https://gock.dev/>.
  Please provide the following information: $localtime; $client_address
 smtpd_sasl_auth_enable = no
-smtpd_sasl_path = private/auth
+smtpd_sasl_path = dovecot/auth
 smtpd_sasl_security_options = noanonymous, noplaintext
 smtpd_sasl_tls_security_options = noanonymous
 smtpd_sasl_type = dovecot
@@ -43,4 +43,4 @@ soft_bounce = yes
 tls_preempt_cipherlist = yes
 virtual_alias_maps = hash:/mail/aliases
 virtual_mailbox_domains = chrissx.de
-virtual_transport = lmtp:unix:private/dovecot-lmtp
+virtual_transport = lmtp:unix:dovecot/lmtp

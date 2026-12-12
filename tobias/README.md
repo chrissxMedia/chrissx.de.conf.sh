@@ -1,7 +1,6 @@
 # tobias
 
-Most of tobias in one compose project. It replaced the nginx with caddy. ali
-still runs separately.
+Most of tobias runs in one Compose project.
 
 Run the shell commands below as root. Enter a root shell with `sudo -i`.
 
@@ -39,6 +38,9 @@ sudo systemctl enable --now backup.timer
 ```
 
 ## Deploy
+
+Before starting Compose, put the [required mail files](../ali/README.md),
+including `aliases`, in `/var/mail`.
 
 ```sh
 sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server

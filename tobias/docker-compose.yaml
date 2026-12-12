@@ -165,6 +165,38 @@ services:
       - /var/mumble:/data
     restart: unless-stopped
     pull_policy: always
+  dovecot:
+    container_name: dovecot
+    image: dovecot/dovecot:latest-root
+    ports:
+      - 143:143
+      - 993:993
+    volumes:
+      - &mail-data
+        type: bind
+        source: /var/mail
+        target: /mail
+        bind:
+          create_host_path: false
+      - ../ali/dovecot.conf:/etc/dovecot/dovecot.conf:ro
+      - mail-sockets:/run/postfix
+    restart: unless-stopped
+    pull_policy: always
+  benni:
+    container_name: benni
+    image: chrissx/benni:latest
+    depends_on:
+      - dovecot
+    ports:
+      - 25:25
+      - 465:465
+      - 587:587
+    volumes:
+      - *mail-data
+      # Both sockets are reachable only through this volume. Benni restricts directory access.
+      - mail-sockets:/var/spool/postfix/dovecot
+    restart: unless-stopped
+    pull_policy: always
   simon:
     container_name: simon
     image: chrissx/simon:latest
@@ -191,3 +223,6 @@ networks:
   inventree:
   monitoring_default:
     external: true
+
+volumes:
+  mail-sockets:
