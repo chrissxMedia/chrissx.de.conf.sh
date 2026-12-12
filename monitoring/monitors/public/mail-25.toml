@@ -1,4 +1,7 @@
-type = "port"
+# smtp_security is omitted due to an AutoKuma 2.1.0-rc.2 bug (serializes
+# smtp_security instead of Kuma's smtpSecurity). Without it, nodemailer still
+# upgrades to STARTTLS when advertised and verifies the TLS certificate.
+type = "smtp"
 name = "Mail SMTP (25)"
 parent_name = "public/group"
 active = "{{ get_env(name='AUTOKUMA__ENV__SITE') != 'ruby' }}"
