@@ -165,6 +165,25 @@ services:
       - /var/mumble:/data
     restart: unless-stopped
     pull_policy: always
+  yt2rssffs:
+    container_name: yt2rssffs
+    image: chrissx/yt2rssffs:latest
+    networks:
+      - feeds
+    restart: unless-stopped
+    pull_policy: always
+  rss2discord:
+    container_name: rss2discord
+    image: chrissx/rss2discord:latest
+    depends_on:
+      - yt2rssffs
+    networks:
+      - feeds
+    volumes:
+      - /var/rss2discord:/data
+    stop_grace_period: 70s
+    restart: unless-stopped
+    pull_policy: always
   simon:
     container_name: simon
     image: chrissx/simon:latest
@@ -189,5 +208,6 @@ networks:
   webservices:
     enable_ipv6: true
   inventree:
+  feeds:
   monitoring_default:
     external: true
