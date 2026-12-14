@@ -24,6 +24,7 @@ subgraph rosenhof["Rosenhof (cM Infra)<br/>192.168.178.0/24"]
       autokumatobias[autokuma] -- 3001 --> kumatobias
       watchtowertobias[watchtower]
       jana -- 2333 --> lavalink
+      rss2discord -- 8080 --> yt2rssffs
     end
     backup.timer
     caddytobias -- 8000 --> inventree
@@ -77,6 +78,7 @@ internet -- "443, 80" --> caddyruby
 internet -- 8080 --> erwin
 discord(discord.com)
 jana --> discord
+rss2discord --> discord
 
 classDef docker fill:#0092e7,stroke:#000
 class dockerop docker
@@ -110,6 +112,8 @@ click autokumaruby "https://github.com/BigBoot/AutoKuma" _blank
 click watchtowertobias "https://watchtower.nickfedor.com/" _blank
 click jana "https://github.com/chrissxMedia/jana" _blank
 click lavalink "https://github.com/lavalink-devs/Lavalink/pkgs/container/lavalink" _blank
+click rss2discord "https://github.com/chrissxMedia/rss2discord" _blank
+click yt2rssffs "https://github.com/chrissxMedia/yt2rssffs" _blank
 click watchtowerruby "https://watchtower.nickfedor.com/" _blank
 click watchtowerrotmain "https://watchtower.nickfedor.com/" _blank
 click kinkcheck.top "https://github.com/chrissxMedia/KinkCheck.Top" _blank
