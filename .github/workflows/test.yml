@@ -21,6 +21,7 @@ jobs:
       - name: Validate the compose file
         env:
           ACME_EMAIL: noreply@chrissx.de
+          CLOUDFLARE_API_TOKEN: ci
           SIMON_TOKEN: ci
           SIMON_RECORD4: ci
           SIMON_RECORD6: ci

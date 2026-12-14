@@ -10,8 +10,9 @@ Use [cloud-init.yaml](cloud-init.yaml) to prepare the host, then skip step 1.
 
 1. `git clone https://github.com/chrissxMedia/chrissx.de.conf.sh.git /var/deployment/conf`
 2. Copy `.env.example` to `.env` (`chmod 600`) and fill in `ACME_EMAIL`,
-   `SIMON_TOKEN`, and `INVENTREE_DB_PASSWORD`. Only public repositories are
-   deployed here, so unlike ruby there is no Git key and no `/ghpass`.
+   `CLOUDFLARE_API_TOKEN`, `SIMON_TOKEN`, and `INVENTREE_DB_PASSWORD`. Only
+   public repositories are deployed here, so unlike ruby there is no Git key and
+   no `/ghpass`.
 3. For a fresh database,
    [initialize InvenTree](#initialize-an-empty-inventree-database) before
    deploying the services.
@@ -40,7 +41,7 @@ sudo systemctl enable --now backup.timer
 ## Deploy
 
 Before starting Compose, prepare the [mail directories](#mail), including
-`/var/mail/benni/aliases`.
+`/var/mail/benni/aliases`, and set up [mail certificates](#mail-certificates).
 
 ```sh
 sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server
@@ -63,10 +64,29 @@ Prepare these directories on tobias:
 - `/var/mail/benni` contains `aliases`, one alias and its recipients per line,
   and the OpenDKIM signing key `mail.private`. The container's `opendkim` user
   must own the key with mode `0600`.
-- `/var/mail/tls` contains `fullchain.pem` and `privkey.pem`. Both containers
-  mount this directory read-only.
 
 Postfix stores queued messages in the `postfix-queue` Docker volume.
+
+### Mail certificates
+
+`certbot-mail` uses Cloudflare DNS validation for `mail.chrissx.de`. Give
+`CLOUDFLARE_API_TOKEN` DNS edit access to the `chrissx.de` zone. Certbot stores
+its state in `/var/mail/certbot`. Dovecot and benni mount only `live` and
+`archive` read-only.
+
+Run once from `tobias/` before the first deploy:
+
+```sh
+install -d -m 700 /var/mail/certbot
+docker compose up -d --wait certbot-mail
+install -m 644 mail-reload.path mail-reload.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now mail-reload.path
+```
+
+Certbot checks for renewal every 12 hours. After a successful renewal, its
+deploy hook touches `/var/mail/certbot/mail-renewed`. The path unit triggers
+`mail-reload.service` to reload Postfix and Dovecot.
 
 ### Adding new users
 

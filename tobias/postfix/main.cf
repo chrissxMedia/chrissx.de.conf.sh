@@ -30,9 +30,9 @@ smtpd_sasl_security_options = noanonymous, noplaintext
 smtpd_sasl_tls_security_options = noanonymous
 smtpd_sasl_type = dovecot
 smtpd_tls_auth_only = yes
-smtpd_tls_cert_file = /etc/mail-tls/fullchain.pem
+smtpd_tls_cert_file = /etc/letsencrypt/live/mail.chrissx.de/fullchain.pem
 smtpd_tls_exclude_ciphers = aNULL, LOW, EXP, MEDIUM, ADH, AECDH, MD5, DSS, 3DES, eNULL
-smtpd_tls_key_file = /etc/mail-tls/privkey.pem
+smtpd_tls_key_file = /etc/letsencrypt/live/mail.chrissx.de/privkey.pem
 smtpd_tls_mandatory_protocols = >=TLSv1.2
 smtpd_tls_protocols = >=TLSv1.2
 smtpd_tls_security_level = may
