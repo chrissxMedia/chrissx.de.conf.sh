@@ -39,8 +39,8 @@ sudo systemctl enable --now backup.timer
 
 ## Deploy
 
-Before starting Compose, put the [required mail files](#mail), including
-`aliases`, in `/var/mail`.
+Before starting Compose, prepare the [mail directories](#mail), including
+`/var/mail/benni/aliases`.
 
 ```sh
 sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server
@@ -50,20 +50,23 @@ docker compose up -d
 
 ## Mail
 
-Tobias runs [Dovecot](dovecot.conf) for IMAP and benni for Postfix, OpenDKIM and
-sender checks.
+Tobias runs [Dovecot](dovecot.conf) for IMAP and benni for [Postfix](postfix/),
+[OpenDKIM](opendkim/) and sender checks. Compose mounts their configuration
+read-only. After editing it, recreate the affected container with
+`docker compose up -d --force-recreate --no-deps benni` or
+`docker compose up -d --force-recreate dovecot` from `tobias/`.
 
-Both containers use `/var/mail` on tobias. It contains:
+Prepare these directories on tobias:
 
-- `aliases`: a text file mapping alias addresses to recipients, one per line
-- `users.passwd`: a `passwd` file with all the mail users and their (hashed)
-  passwords
-- `mail.private`: the OpenDKIM signing key, owned by the container's `opendkim`
-  user with mode `0600`
-- `fullchain.pem` and `privkey.pem` from your TLS certificate
-- a `maildir` for every user
+- `/var/mail/dovecot` contains `users.passwd` with hashed passwords and a
+  Maildir for each user.
+- `/var/mail/benni` contains `aliases`, one alias and its recipients per line,
+  and the OpenDKIM signing key `mail.private`. The container's `opendkim` user
+  must own the key with mode `0600`.
+- `/var/mail/tls` contains `fullchain.pem` and `privkey.pem`. Both containers
+  mount this directory read-only.
 
-Run the mail administration commands from `/var/mail`.
+Postfix stores queued messages in the `postfix-queue` Docker volume.
 
 ### Adding new users
 
@@ -72,6 +75,7 @@ interactively, then paste only the `{SCHEME}...` hash at the `Password hash:`
 prompt.
 
 ```sh
+cd /var/mail/dovecot
 userid=$((1000 + $(wc -l <users.passwd)))
 grep $userid users.passwd # double-check that the uid isn't taken
 docker exec -it dovecot doveadm pw
@@ -86,7 +90,7 @@ docker restart dovecot
 ### Adding new aliases
 
 ```sh
-echo 'bar@chrissx.de foo@chrissx.de' >> aliases
+echo 'bar@chrissx.de foo@chrissx.de' >> /var/mail/benni/aliases
 docker exec benni bash /update-aliases.sh
 ```
 

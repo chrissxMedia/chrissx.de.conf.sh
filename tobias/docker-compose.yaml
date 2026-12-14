@@ -172,12 +172,12 @@ services:
       - 143:143
       - 993:993
     volumes:
-      - &mail-data
-        type: bind
-        source: /var/mail
+      - type: bind
+        source: /var/mail/dovecot
         target: /mail
         bind:
           create_host_path: false
+      - /var/mail/tls:/etc/mail-tls:ro
       - ./dovecot.conf:/etc/dovecot/dovecot.conf:ro
       - mail-sockets:/run/postfix
     restart: unless-stopped
@@ -192,7 +192,17 @@ services:
       - 465:465
       - 587:587
     volumes:
-      - *mail-data
+      - type: bind
+        source: /var/mail/benni
+        target: /var/benni
+        bind:
+          create_host_path: false
+      - /var/mail/tls:/etc/mail-tls:ro
+      - ./postfix/main.cf:/etc/postfix/main.cf:ro
+      - ./postfix/master.cf:/etc/postfix/master.cf:ro
+      - ./postfix/header_checks:/etc/postfix/header_checks:ro
+      - ./opendkim:/etc/opendkim:ro
+      - postfix-queue:/var/spool/postfix
       # Both sockets are reachable only through this volume. Benni restricts directory access.
       - mail-sockets:/var/spool/postfix/dovecot
     restart: unless-stopped
@@ -226,3 +236,4 @@ networks:
 
 volumes:
   mail-sockets:
+  postfix-queue:
