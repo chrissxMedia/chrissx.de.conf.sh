@@ -4,12 +4,12 @@ set -euo pipefail
 domain=$(postconf -xh mydomain)
 domain=${domain,,}
 
-postmap hash:/mail/aliases
+postmap hash:/var/benni/aliases
 
-sender_logins=$(mktemp /mail/sender_logins.XXXXXX)
+sender_logins=$(mktemp /var/benni/sender_logins.XXXXXX)
 trap 'rm -f "$sender_logins"' EXIT
 
-postmap -s hash:/mail/aliases |
+postmap -s hash:/var/benni/aliases |
   while read -r sender destinations; do
     sender=${sender,,}
     [[ $sender =~ ^[a-z0-9_.+-]+@"$domain"$ ]] || continue
@@ -30,7 +30,7 @@ cat >> "$sender_logins" <<EOF
 /^([a-z0-9_.+-]+)@${domain//./\\.}$/ \$1
 EOF
 chmod 644 "$sender_logins"
-mv "$sender_logins" /mail/sender_logins
+mv "$sender_logins" /var/benni/sender_logins
 
 if postfix status >/dev/null 2>&1; then
   postfix reload

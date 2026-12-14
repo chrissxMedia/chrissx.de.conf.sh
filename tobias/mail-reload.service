@@ -1,0 +1,12 @@
+[Unit]
+Description=Reload mail certificates in Postfix and Dovecot
+After=docker.service
+
+[Service]
+Type=oneshot
+Restart=on-failure
+RestartSec=1min
+ExecStart=/bin/sh -c 'status=0; \
+    docker exec benni postfix reload || status=1; \
+    docker exec dovecot doveadm reload || status=1; \
+    exit $$status'

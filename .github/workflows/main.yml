@@ -21,7 +21,7 @@ jobs:
           context: simon
           platforms: linux/amd64
           tags: chrissx/simon:latest
-  ali:
+  benni:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,6 +34,6 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           push: true
-          context: ali
+          context: benni
           platforms: linux/amd64,linux/arm64,linux/arm
-          tags: chrissx/ali:latest
+          tags: chrissx/benni:latest
