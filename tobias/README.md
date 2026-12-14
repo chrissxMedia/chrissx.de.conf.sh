@@ -39,14 +39,68 @@ sudo systemctl enable --now backup.timer
 
 ## Deploy
 
-Before starting Compose, put the [required mail files](../ali/README.md),
-including `aliases`, in `/var/mail`.
+Before starting Compose, put the [required mail files](#mail), including
+`aliases`, in `/var/mail`.
 
 ```sh
 sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server
 docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 docker compose up -d
 ```
+
+## Mail
+
+Tobias runs [Dovecot](dovecot.conf) for IMAP and benni for Postfix, OpenDKIM and
+sender checks.
+
+Both containers use `/var/mail` on tobias. It contains:
+
+- `aliases`: a text file mapping alias addresses to recipients, one per line
+- `users.passwd`: a `passwd` file with all the mail users and their (hashed)
+  passwords
+- `mail.private`: the OpenDKIM signing key, owned by the container's `opendkim`
+  user with mode `0600`
+- `fullchain.pem` and `privkey.pem` from your TLS certificate
+- a `maildir` for every user
+
+Run the mail administration commands from `/var/mail`.
+
+### Adding new users
+
+Set `username` to the new mailbox name. Generate the password hash
+interactively, then paste only the `{SCHEME}...` hash at the `Password hash:`
+prompt.
+
+```sh
+userid=$((1000 + $(wc -l <users.passwd)))
+grep $userid users.passwd # double-check that the uid isn't taken
+docker exec -it dovecot doveadm pw
+printf 'Password hash: '
+read -r hash
+echo "$username:$hash:$userid:8:,,,:/home/$username:/bin/bash" >> users.passwd
+mkdir $username
+chown -R $userid:8 $username
+docker restart dovecot
+```
+
+### Adding new aliases
+
+```sh
+echo 'bar@chrissx.de foo@chrissx.de' >> aliases
+docker exec benni bash /update-aliases.sh
+```
+
+Run the script after adding, changing or removing aliases. Direct local
+recipients can also send as their aliases. Catchalls and alias chains do not
+grant sending rights.
+
+### Sending mail
+
+Use port 587 with STARTTLS or port 465 with implicit TLS. Both require your
+mailbox login. Port 25 is for incoming mail.
+
+Both the envelope sender and the `From` address must be your
+`username@chrissx.de` or an alias you may send as.
 
 ## Matter
 

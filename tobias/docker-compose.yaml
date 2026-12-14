@@ -178,7 +178,7 @@ services:
         target: /mail
         bind:
           create_host_path: false
-      - ../ali/dovecot.conf:/etc/dovecot/dovecot.conf:ro
+      - ./dovecot.conf:/etc/dovecot/dovecot.conf:ro
       - mail-sockets:/run/postfix
     restart: unless-stopped
     pull_policy: always
