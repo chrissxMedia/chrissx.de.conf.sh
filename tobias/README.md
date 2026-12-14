@@ -86,7 +86,8 @@ systemctl enable --now mail-reload.path
 
 Certbot checks for renewal every 12 hours. After a successful renewal, its
 deploy hook touches `/var/mail/certbot/mail-renewed`. The path unit triggers
-`mail-reload.service` to reload Postfix and Dovecot.
+`mail-reload.service` to reload Postfix and Dovecot. If either reload fails,
+systemd retries both every minute until they succeed.
 
 ### Adding new users
 
