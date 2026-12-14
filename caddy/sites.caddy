@@ -22,9 +22,10 @@
 	import headers
 	root * /srv/dist/fonts/dist
 	header Access-Control-Allow-Origin "*"
-	@css not path /fonts/*
+	@css not path /fonts/* *.json
 	header @css Content-Type text/css
-	header @css Cache-Control "max-age=3600"
+	@shortCache not path /fonts/*
+	header @shortCache Cache-Control "max-age=3600"
 	header /fonts/* Cache-Control "max-age=31536000"
 	file_server {
 		index index
