@@ -24,9 +24,16 @@
 	header Access-Control-Allow-Origin "*"
 	@css not path /fonts/* *.json
 	header @css Content-Type text/css
+	header Cache-Control no-store
 	@shortCache not path /fonts/*
-	header @shortCache Cache-Control "max-age=3600"
-	header /fonts/* Cache-Control "max-age=31536000"
+	header @shortCache {
+		Cache-Control max-age=3600
+		match status 2xx 304
+	}
+	header /fonts/* {
+		Cache-Control max-age=31536000
+		match status 2xx 304
+	}
 	file_server {
 		index index
 	}
