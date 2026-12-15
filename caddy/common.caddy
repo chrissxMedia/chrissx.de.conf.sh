@@ -29,7 +29,6 @@
 (proxy) {
 	import headers
 	reverse_proxy {args[0]} {
-		header_up Host {host}
 		header_up X-Real-IP {remote_host}
 		header_up X-Forwarded-By {http.request.local}
 		header_up CLIENT_IP {remote_host}
