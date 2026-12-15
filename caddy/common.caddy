@@ -21,7 +21,20 @@
 }
 
 (headers) {
-	log
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>headers delete
+			resp_headers delete
+			request>tls delete
+			request>remote_port delete
+			request>remote_ip delete
+			request>client_ip ip_mask 24 48
+			request>uri regexp "[?].*$" ""
+			user_id delete
+		}
+	}
 	import security
 	encode zstd gzip
 	handle_errors {
