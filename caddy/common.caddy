@@ -24,6 +24,10 @@
 	log
 	import security
 	encode zstd gzip
+	handle_errors {
+		header Content-Type "text/plain; charset=utf-8"
+		respond "{err.status_code} {err.status_text}"
+	}
 }
 
 (proxy) {
