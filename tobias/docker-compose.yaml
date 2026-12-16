@@ -14,9 +14,6 @@ services:
     container_name: caddy
     image: caddy:2-alpine
     command: caddy run --config /etc/caddy/tobias.caddy --adapter caddyfile
-    depends_on:
-      deployment:
-        condition: service_healthy
     environment:
       ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
     extra_hosts:
