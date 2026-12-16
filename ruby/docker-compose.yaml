@@ -75,8 +75,8 @@ services:
     volumes:
       - /var/deployment/conf/caddy:/etc/caddy:ro
       - /var/deployment/dist:/srv/dist:ro
-      - /var/deployment/data/caddy-data:/data
-      - /var/deployment/data/caddy-config:/config
+      - /var/caddy/data:/data
+      - /var/caddy/config:/config
     restart: unless-stopped
     pull_policy: always
 
