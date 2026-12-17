@@ -32,7 +32,7 @@
 			request>remote_port delete
 			request>remote_ip delete
 			request>client_ip ip_mask 24 48
-			request>uri regexp "[?].*$" ""
+			request>uri regexp "(/checks)/[^/?]+|[?].*$" "$1"
 			user_id delete
 		}
 	}
