@@ -215,10 +215,10 @@ sudo apt install sshguard nftables
 sudo sh sshguard/install.sh
 ```
 
-After `rosenhof.chrissx.de` changes address, restart SSHGuard on both hosts
-with `sudo systemctl restart sshguard` to refresh the whitelist.
+After `rosenhof.chrissx.de` changes address, restart SSHGuard on both hosts with
+`sudo systemctl restart sshguard` to refresh the whitelist.
 
-### ruby (fka. Project NEV)
+### ruby
 
 [`cloud-init`](ruby/nev.yaml) automatically installs:
 
@@ -249,10 +249,7 @@ The following steps are left to the admin:
 #### Discord Bots
 
 The Hetzner IP ranges make it impossible to run Lavalink and `jana`'s other
-("Explode API" based) YouTube services. Therefore, it was disabled for a while.
-There are a few possible solutions to this (e.g. OAuth authentication,
-`poToken`, the official YouTube API, ...), but the easiest is to migrate `jana`
-back to Rosenhof.
-[We have a `docker-compose` setup for this now.](discord-bots/docker-compose.yaml)
+("Explode API" based) YouTube services, so `jana` runs on `tobias` via
+[discord-bots/docker-compose.yaml](discord-bots/docker-compose.yaml).
 
 <!-- vim: set wrap! : -->
