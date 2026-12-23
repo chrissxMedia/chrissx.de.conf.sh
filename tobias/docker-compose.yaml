@@ -13,9 +13,7 @@ services:
   caddy:
     container_name: caddy
     image: caddy:2-alpine
-    depends_on:
-      deployment:
-        condition: service_healthy
+    command: caddy run --config /etc/caddy/tobias.caddy --adapter caddyfile
     environment:
       ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
     extra_hosts:
@@ -28,7 +26,7 @@ services:
       - 443:443
       - 443:443/udp
     volumes:
-      - /var/deployment/conf/tobias/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /var/deployment/conf/caddy:/etc/caddy:ro
       - /var/deployment/dist:/srv/dist:ro
       - /var/inventree/app/static:/srv/inventree/static:ro
       - /var/inventree/app/media:/srv/inventree/media:ro
@@ -90,9 +88,27 @@ services:
   inventree-server:
     container_name: inventree-server
     image: inventree/inventree:stable
+    # Run `invoke update` automatically after Watchtower pulls a new image.
+    command:
+      - sh
+      - -eu
+      - -c
+      - |
+        stamp="$$INVENTREE_DATA_DIR/.update-commit"
+        current="$${INVENTREE_COMMIT_HASH:-}"
+        if [ -z "$$current" ] || [ ! -f "$$stamp" ] || [ "$$(cat "$$stamp")" != "$$current" ]; then
+          invoke update --skip-backup </dev/null
+          if [ -n "$$current" ]; then
+            printf '%s\n' "$$current" > "$$stamp.tmp"
+            mv "$$stamp.tmp" "$$stamp"
+          fi
+        fi
+        exec gunicorn -c ./gunicorn.conf.py InvenTree.wsgi -b "$${INVENTREE_WEB_ADDR}:$${INVENTREE_WEB_PORT}" --chdir "$${INVENTREE_BACKEND_DIR}/InvenTree"
     depends_on:
       inventree-db:
         condition: service_healthy
+    labels:
+      com.centurylinklabs.watchtower.depends-on: inventree-db
     environment: &inventree-env
       INVENTREE_DB_ENGINE: postgresql
       INVENTREE_DB_HOST: inventree-db
@@ -115,16 +131,30 @@ services:
       test: [CMD, curl, -fsS, -H, "Host: inv.chrissx.de", "http://127.0.0.1:8000/api/system/health/"]
       interval: 10s
       timeout: 5s
-      start_period: 60s
+      start_period: 180s
       retries: 6
     restart: unless-stopped
   inventree-worker:
     container_name: inventree-worker
     image: inventree/inventree:stable
-    command: invoke worker
+    command:
+      - sh
+      - -eu
+      - -c
+      - |
+        stamp="$$INVENTREE_DATA_DIR/.update-commit"
+        current="$${INVENTREE_COMMIT_HASH:-}"
+        if [ -n "$$current" ]; then
+          while [ ! -f "$$stamp" ] || [ "$$(cat "$$stamp")" != "$$current" ]; do
+            sleep 2
+          done
+        fi
+        exec invoke worker
     depends_on:
       inventree-server:
         condition: service_healthy
+    labels:
+      com.centurylinklabs.watchtower.depends-on: inventree-server
     environment: *inventree-env
     networks:
       - inventree
@@ -226,6 +256,25 @@ services:
       - mail-sockets:/var/spool/postfix/dovecot
     restart: unless-stopped
     pull_policy: always
+  yt2rssffs:
+    container_name: yt2rssffs
+    image: chrissx/yt2rssffs:latest
+    networks:
+      - feeds
+    restart: unless-stopped
+    pull_policy: always
+  rss2discord:
+    container_name: rss2discord
+    image: chrissx/rss2discord:latest
+    depends_on:
+      - yt2rssffs
+    networks:
+      - feeds
+    volumes:
+      - /var/rss2discord:/data
+    stop_grace_period: 70s
+    restart: unless-stopped
+    pull_policy: always
   simon:
     container_name: simon
     image: chrissx/simon:latest
@@ -250,6 +299,7 @@ networks:
   webservices:
     enable_ipv6: true
   inventree:
+  feeds:
   monitoring_default:
     external: true
 

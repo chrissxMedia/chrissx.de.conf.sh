@@ -36,19 +36,10 @@ monitors when they disappear from its configuration.
 
 ## Proxy
 
-Serve `status-ruby`/`status-tobias` per site and `status.chrissx.de` from
-both. Port 3001 is published on all host IPv4 interfaces. On both hosts, join
-nginx to `monitoring_default`. Proxy needs WebSocket forwarding:
-
-```nginx
-location / {
-    proxy_pass http://kuma:3001;
-    include /etc/nginx/conf.d/proxy_params;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
-}
-```
+Each host serves its dedicated `status-ruby` or `status-tobias` name. Ruby also
+serves `status.chrissx.de`. Port 3001 is published on all host IPv4 interfaces.
+Both Caddy containers join `monitoring_default`. The shared `proxy` snippet in
+[common.caddy](../caddy/common.caddy) forwards WebSockets to `kuma:3001`.
 
 With peer monitoring enabled, each peer must reach `/api/push/` without extra
 login. Treat push URLs as secrets.
@@ -78,21 +69,23 @@ instances.
 
 ## Coverage
 
-Public HTTP checks follow ruby's nginx config and tobias's TLS names, reject
-4xx/5xx, and check TLS. Metrics endpoints cover erwin, jasmin, redirector,
-Docker and BUcKET (no history or per-container state). Mail checks TCP
-25/465/587/143/993, so they do not test mail delivery. Only tobias checks
-Mumble TCP at `op.chrissx.de:64738`. tobias also checks Home Assistant and
-InvenTree, plus its direct Docker and BUcKET endpoints. Jana is excluded; nginx
-`stub_status` is not Prometheus format.
+Public HTTP checks follow the hosts' Caddy configurations, reject
+4xx/5xx, and check TLS. Metrics endpoints cover erwin, jasmin, Caddy,
+Docker and BUcKET (no history or per-container state). Mail runs an SMTP check
+on port 25 (tobias only, verifying the TLS certificate whenever the server
+advertises STARTTLS) and TCP checks on 465/587/143/993; none test mail
+delivery. Only tobias checks Mumble TCP at `op.chrissx.de:64738`. tobias also
+checks Home Assistant and InvenTree, plus its direct Docker and BUcKET
+endpoints. Jana is excluded.
 
 ## Managing
 
 Deploy the same revision to both hosts. Restart AutoKuma after `autokuma.toml`
-changes, recreate after `.env`. Filenames are monitor IDs, so renames create
-new monitors and delete the old ones. Update status pages after renames. Check
-the monitor mounts before starting AutoKuma. Missing files cause deletion. UI
-edits to managed objects are overwritten.
+changes, recreate after `.env`. Filenames are monitor IDs, so renames and
+monitor type changes delete and recreate monitors (dropping history and
+status-page membership). Update status pages after renames or type changes.
+Check the monitor mounts before starting AutoKuma. Missing files cause
+deletion. UI edits to managed objects are overwritten.
 
 The two `group.toml` files assign notification providers. New channels need
 a notification file, credentials, and an entry in the relevant group list.

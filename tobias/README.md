@@ -45,8 +45,8 @@ Before starting Compose, prepare the [mail directories](#mail), including
 
 ```sh
 sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server
-docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-docker compose up -d
+docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/tobias.caddy --adapter caddyfile &&
+  docker compose up -d
 ```
 
 ## Mail
@@ -169,12 +169,13 @@ write lock. To add another account, repeat the commands after `up`. In Ferdium,
 select Change Server and enter `https://ferdium.chrissx.de`. Back up the data
 directory, including its keys, with Ferdium stopped.
 
-## After changing the Caddyfile
+## After changing the Caddy configuration
 
 `deployment` pulls this repository, Caddy does not notice. Restart it:
 
 ```sh
-docker compose restart caddy
+docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/tobias.caddy --adapter caddyfile &&
+  docker compose restart caddy
 ```
 
 ## InvenTree
@@ -191,3 +192,23 @@ install -d /var/inventree/postgres
 docker compose run --rm -T inventree-server invoke update --skip-backup </dev/null
 docker compose run --rm inventree-server python3 src/backend/InvenTree/manage.py createsuperuser
 ```
+
+## rss2discord
+
+Create `/var/rss2discord/feeds.csv` before starting `rss2discord`:
+
+```sh
+install -d -m 700 /var/rss2discord
+touch /var/rss2discord/feeds.csv
+chmod 600 /var/rss2discord/feeds.csv
+```
+
+Add one feed per line with no header (`feed_url,webhook_url[,prefix]`). For
+YouTube channels, point `feed_url` at the internal `yt2rssffs` service:
+
+```text
+http://yt2rssffs:8080/feeds/videos.xml?channel_id=CHANNEL_ID,https://discord.com/api/webhooks/ID/TOKEN
+```
+
+Back up `/var/rss2discord` with `rss2discord` stopped. If a restored
+`history.sqlite3` fails to open, delete it and let `rss2discord` recreate it.
