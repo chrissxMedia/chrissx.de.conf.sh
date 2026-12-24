@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for renewed mail certificates
+
+[Path]
+PathChanged=/var/mail/certbot/mail-renewed
+
+[Install]
+WantedBy=multi-user.target

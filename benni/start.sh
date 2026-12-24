@@ -3,6 +3,8 @@ set -ue
 
 bash /update-aliases.sh
 
+install -d -m 0750 -o root -g postfix /var/spool/postfix/dovecot
+
 pids=""
 start_svc() {
   ( "$@" ) &
@@ -12,8 +14,7 @@ start_svc() {
 
 start_svc runuser -u nobody -- python3 /sender-check.py
 start_svc postfix start-fg
-start_svc dovecot -F
-start_svc opendkim -f
+start_svc opendkim -f -x /etc/opendkim/opendkim.conf
 
 kill_and_exit() {
   for pid in $pids; do

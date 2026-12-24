@@ -195,6 +195,67 @@ services:
       - /var/mumble:/data
     restart: unless-stopped
     pull_policy: always
+  certbot-mail:
+    container_name: certbot-mail
+    image: serversideup/certbot-dns-cloudflare:latest
+    environment:
+      CERTBOT_DOMAINS: mail.chrissx.de
+      CERTBOT_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in .env}
+      CLOUDFLARE_PROPAGATION_SECONDS: 30
+      CERTBOT_DEPLOY_HOOK: touch /etc/letsencrypt/mail-renewed
+    volumes:
+      - /var/mail/certbot:/etc/letsencrypt
+    restart: unless-stopped
+    pull_policy: always
+  dovecot:
+    container_name: dovecot
+    image: dovecot/dovecot:latest-root
+    depends_on:
+      certbot-mail:
+        condition: service_healthy
+    ports:
+      - 143:143
+      - 993:993
+    volumes:
+      - type: bind
+        source: /var/mail/dovecot
+        target: /mail
+        bind:
+          create_host_path: false
+      # Certbot's live files are symlinks into archive.
+      - /var/mail/certbot/live:/etc/letsencrypt/live:ro
+      - /var/mail/certbot/archive:/etc/letsencrypt/archive:ro
+      - ./dovecot.conf:/etc/dovecot/dovecot.conf:ro
+      - mail-sockets:/run/postfix
+    restart: unless-stopped
+    pull_policy: always
+  benni:
+    container_name: benni
+    image: chrissx/benni:latest
+    depends_on:
+      - dovecot
+    ports:
+      - 25:25
+      - 465:465
+      - 587:587
+    volumes:
+      - type: bind
+        source: /var/mail/benni
+        target: /var/benni
+        bind:
+          create_host_path: false
+      - /var/mail/certbot/live:/etc/letsencrypt/live:ro
+      - /var/mail/certbot/archive:/etc/letsencrypt/archive:ro
+      - ./postfix/main.cf:/etc/postfix/main.cf:ro
+      - ./postfix/master.cf:/etc/postfix/master.cf:ro
+      - ./postfix/header_checks:/etc/postfix/header_checks:ro
+      - ./opendkim:/etc/opendkim:ro
+      - postfix-queue:/var/spool/postfix
+      # Both sockets are reachable only through this volume. Benni restricts directory access.
+      - mail-sockets:/var/spool/postfix/dovecot
+    restart: unless-stopped
+    pull_policy: always
   yt2rssffs:
     container_name: yt2rssffs
     image: chrissx/yt2rssffs:latest
@@ -241,3 +302,7 @@ networks:
   feeds:
   monitoring_default:
     external: true
+
+volumes:
+  mail-sockets:
+  postfix-queue:
