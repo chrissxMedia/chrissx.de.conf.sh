@@ -62,8 +62,9 @@ Prepare these directories on tobias:
 - `/var/mail/dovecot` contains `users.passwd` with hashed passwords and a
   Maildir for each user.
 - `/var/mail/benni` contains `aliases`, one alias and its recipients per line,
-  and the OpenDKIM signing key `mail.private`. The container's `opendkim` user
-  must own the key with mode `0600`.
+  and the OpenDKIM signing key `mail.private`. Set `aliases` to `root:root` with
+  mode `0644` so `postmap` can create the database and Postfix can read it. The
+  container's `opendkim` user must own the key with mode `0600`.
 
 Postfix stores queued messages in the `postfix-queue` Docker volume.
 
@@ -77,7 +78,8 @@ its state in `/var/mail/certbot`. Dovecot and benni mount only `live` and
 Run once from `tobias/` before the first deploy:
 
 ```sh
-install -d -m 700 /var/mail/certbot
+install -d -m 755 /var/mail/certbot
+chmod g-s /var/mail/certbot
 docker compose up -d --wait certbot-mail
 install -m 644 mail-reload.path mail-reload.service /etc/systemd/system/
 systemctl daemon-reload
