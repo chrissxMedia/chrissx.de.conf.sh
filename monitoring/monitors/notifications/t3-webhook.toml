@@ -1,0 +1,10 @@
+type = "notification"
+name = "T3 Code webhook"
+active = "{{ get_env(name='AUTOKUMA__ENV__SITE') == 'tobias' and get_env(name='AUTOKUMA__ENV__T3_WEBHOOK_URL', default='') != '' }}"
+is_default = false
+
+[config]
+type = "webhook"
+webhookURL = '''"{{ get_env(name='AUTOKUMA__ENV__T3_WEBHOOK_URL', default='') | json_encode | split(pat='') | slice(start=2, end=-2) | join(sep='') }}"'''
+webhookContentType = "json"
+applyExisting = false

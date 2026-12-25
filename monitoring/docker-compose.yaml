@@ -29,6 +29,7 @@ services:
       AUTOKUMA__ENV__SMTP_TO: ${SMTP_TO:?Set SMTP_TO}
       AUTOKUMA__ENV__PUSHOVER_APP_TOKEN: ${PUSHOVER_APP_TOKEN:?Set PUSHOVER_APP_TOKEN}
       AUTOKUMA__ENV__PUSHOVER_USER_KEY: ${PUSHOVER_USER_KEY:?Set PUSHOVER_USER_KEY}
+      AUTOKUMA__ENV__T3_WEBHOOK_URL: ${T3_WEBHOOK_URL:-}
     volumes:
       - ./autokuma.toml:/autokuma.toml:ro
       - ./monitors/public:/etc/autokuma/monitors/public:ro
