@@ -1,4 +1,4 @@
 type = "group"
 name = "Public"
 max_retries = 4
-notification_name_list = ["notifications/discord-high", "notifications/email", "notifications/pushover-high"]
+notification_name_list = ["notifications/discord-high", "notifications/email", "notifications/pushover-high", "notifications/t3-webhook"]

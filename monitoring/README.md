@@ -62,10 +62,11 @@ Public Pushover notifications, including recoveries, use emergency priority 2
 (repeat 30s, expire after 1h); internal stays at priority -1. Discord
 suppresses internal alerts; public optionally mentions `DISCORD_MENTION`.
 Email is one notification provider for both groups, with no importance
-headers. Each instance identifies itself; public outages normally alert from
-both sites. When enabled, the peer heartbeat reports missing pushes after
-~2min. For planned work, schedule maintenance for the affected groups on both
-instances.
+headers. The T3 Code webhook fires for both groups on tobias only when
+`T3_WEBHOOK_URL` is set in `.env`. Each instance identifies itself; public
+outages normally alert from both sites. When enabled, the peer heartbeat
+reports missing pushes after ~2min. For planned work, schedule maintenance
+for the affected groups on both instances.
 
 ## Coverage
 
