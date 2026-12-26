@@ -23,6 +23,41 @@
 }
 
 (headers) {
+	map "{http.request.header.Sec-CH-UA}|{http.request.header.User-Agent}" {client_browser} {
+		~(?i)bot|crawler|spider|curl|wget|python|go-http|uptime-kuma bot
+		~^[^|]*"Microsoft\sEdge" edge
+		~^[^|]*"Brave" brave
+		~^[^|]*"Opera" opera
+		~^[^|]*"Vivaldi" vivaldi
+		~^[^|]*"Google\sChrome" chrome
+		~^[^|]*"Chromium" chromium
+		~Edg/|EdgA/|EdgiOS/ edge
+		~OPR/|Opera opera
+		~Firefox/|FxiOS/ firefox
+		~Chrome/|CriOS/ chrome
+		~Safari/ safari
+		default other
+	}
+
+	map "{http.request.header.Sec-CH-UA-Platform}|{http.request.header.User-Agent}" {client_os} {
+		~^"Windows" windows
+		~^"macOS" macos
+		~^"Android" android
+		~^"iOS" ios
+		~^"Chrome\sOS" chromeos
+		~^"Linux" linux
+		~iPhone|iPad|iPod ios
+		~Android android
+		~Windows windows
+		~Macintosh|Mac\sOS macos
+		~CrOS chromeos
+		~Linux linux
+		default other
+	}
+
+	log_append client_browser {client_browser}
+	log_append client_os {client_os}
+
 	log {
 		output stdout
 		format filter {
