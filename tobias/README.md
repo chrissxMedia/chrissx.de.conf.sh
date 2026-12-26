@@ -2,11 +2,11 @@
 
 Most of tobias runs in one Compose project.
 
-Run the shell commands below as root. Enter a root shell with `sudo -i`.
-
 ## Setup
 
-Use [cloud-init.yaml](cloud-init.yaml) to prepare the host, then skip step 1.
+Use [cloud-init.yaml](cloud-init.yaml) with Debian 13 to prepare the host, then
+skip step 1. It configures root access with provider-supplied SSH keys. Run the
+commands below as root.
 
 1. `git clone https://github.com/chrissxMedia/chrissx.de.conf.sh.git /var/deployment/conf`
 2. Copy `.env.example` to `.env` (`chmod 600`) and fill in `ACME_EMAIL`,
@@ -33,9 +33,9 @@ Create `/BACKUP_PASSWORD`, owned by `root:root` with mode `0600`, then run from
 `tobias/`:
 
 ```sh
-sudo install -m 644 backup.service backup.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now backup.timer
+install -m 644 backup.service backup.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now backup.timer
 ```
 
 ## Deploy
@@ -44,7 +44,7 @@ Before starting Compose, prepare the [mail directories](#mail), including
 `/var/mail/benni/aliases`, and set up [mail certificates](#mail-certificates).
 
 ```sh
-sudo install -d -m 700 -o 1000 -g 1000 /var/matter-server
+install -d -m 700 -o 1000 -g 1000 /var/matter-server
 docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/tobias.caddy --adapter caddyfile &&
   docker compose up -d
 ```

@@ -1,5 +1,8 @@
 #cloud-config
 
+users: [root]
+disable_root: false
+
 package_update: true
 package_upgrade: true
 packages:
@@ -10,7 +13,7 @@ packages:
   - ncdu
   - tree
   - docker.io
-  - docker-compose-v2
+  - docker-compose
   - rsync
   - sshguard
   - nftables
@@ -23,7 +26,13 @@ write_files:
         "log-driver": "journald",
         "log-opts": {
           "tag": "{{.Name}}"
-        }
+        },
+        "ipv6": true,
+        "fixed-cidr-v6": "2001:db8:1::/64",
+        "default-address-pools": [
+          { "base": "172.16.0.0/12", "size": 16 },
+          { "base": "fd87:23ac:9d40::/48", "size": 64 }
+        ]
       }
   - path: /etc/systemd/journald.conf.d/retention.conf
     content: |
@@ -33,7 +42,6 @@ write_files:
 
 runcmd:
   - systemctl restart systemd-journald
-  - usermod -aG docker pixel
   - mkdir -p /var/deployment
   - git clone https://github.com/chrissxMedia/chrissx.de.conf.sh.git /var/deployment/conf
   - sh /var/deployment/conf/sshguard/install.sh

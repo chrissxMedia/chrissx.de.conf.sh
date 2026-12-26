@@ -11,6 +11,8 @@ packages:
   - tree
   - sshguard
   - nftables
+  - docker.io
+  - docker-compose
 
 write_files:
   - path: /etc/docker/daemon.json
@@ -20,7 +22,13 @@ write_files:
         "log-driver": "journald",
         "log-opts": {
           "tag": "{{.Name}}"
-        }
+        },
+        "ipv6": true,
+        "fixed-cidr-v6": "2001:db8:1::/64",
+        "default-address-pools": [
+          { "base": "172.16.0.0/12", "size": 16 },
+          { "base": "fda2:1c59:7b10::/48", "size": 64 }
+        ]
       }
   - path: /etc/systemd/journald.conf.d/retention.conf
     content: |
@@ -34,6 +42,8 @@ write_files:
 
 runcmd:
   - systemctl restart systemd-journald
+  - install -d -m 700 -o 1000 -g 1000 /var/kct/prod /var/kct/bottom
   - git clone https://github.com/chrissxMedia/chrissx.de.conf.sh.git /var/deployment/conf
   - sh /var/deployment/conf/sshguard/install.sh
+  - systemctl enable --now docker
   - docker run -d --restart=unless-stopped --pull=always --name watchtower -v/var/run/docker.sock:/var/run/docker.sock nickfedor/watchtower:latest --interval 3600
