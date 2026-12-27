@@ -1,5 +1,6 @@
 type = "port"
 name = "Mail Submission (587)"
 parent_name = "public/email"
+interval = 60
 hostname = "mail.chrissx.de"
 port = 587

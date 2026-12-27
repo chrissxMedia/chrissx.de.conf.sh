@@ -2,5 +2,8 @@
 type = "http"
 name = "home-assistant"
 parent_name = "internal/group"
+interval = 180
+retry_interval = 60
+max_retries = 8
 url = "https://ha.chrissx.de/robots.txt"
 method = "GET"

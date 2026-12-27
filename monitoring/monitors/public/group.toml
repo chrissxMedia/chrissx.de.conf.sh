@@ -1,4 +1,6 @@
 type = "group"
 name = "Public"
-max_retries = 4
+interval = 20
+max_retries = 0
+resend_interval = 180
 notification_name_list = ["notifications/discord-high", "notifications/email", "notifications/pushover-high", "notifications/t3-webhook"]

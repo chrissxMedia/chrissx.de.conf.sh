@@ -1,5 +1,8 @@
 type = "port"
 name = "Mumble"
 parent_name = "internal/group"
+interval = 180
+retry_interval = 60
+max_retries = 8
 hostname = "op.chrissx.de"
 port = 64738

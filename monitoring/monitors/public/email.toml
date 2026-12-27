@@ -1,3 +1,5 @@
 type = "group"
 name = "Email"
 parent_name = "public/group"
+interval = 20
+max_retries = 0

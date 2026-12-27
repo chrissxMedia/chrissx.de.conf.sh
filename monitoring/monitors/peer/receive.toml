@@ -1,4 +1,7 @@
 type = "push"
 name = "Peer monitoring heartbeat"
 parent_name = "public/group"
+interval = 60
+retry_interval = 60
+max_retries = 1
 push_token = "{{ get_env(name='AUTOKUMA__ENV__OWN_PUSH_TOKEN') }}"

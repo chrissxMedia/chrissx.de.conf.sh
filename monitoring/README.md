@@ -46,13 +46,17 @@ login. Treat push URLs as secrets.
 
 ## Alerts
 
-Checks run every 30s and report failures immediately. The Public group waits
-4 retries (~2min) before alerting; tobias's internal group waits 20 retries
-(~10min). Only the Public and Internal groups send alerts. Each site's
+Public checks run every 80s (60s under the nested `Email` subgroup) and retry
+twice at 20s before marking down; the Public group polls every 20s with no
+extra retries, keeping worst-case HTTP/keyword outage-to-alert latency at 150s
+including the 10s probe timeout (SMTP/TCP timeouts depend on Kuma's client
+defaults). Tobias's internal checks run every 180s and retry 8 times at 60s
+(8min after the first failed probe; ~8–11.5min from outage to alert via the
+Internal group). Only the Public and Internal groups send alerts. Each site's
 Public group contains its public checks and, when enabled, both peer checks;
-only tobias has an internal group. A group alerts if any child is down after
-its retries and reports the failing checks. Any other checks still down at
-alert time join the same alert.
+only tobias has an internal group. A group alerts as soon as any child is down
+after its retries and reports the failing checks. Any other checks already down
+at alert time join the same alert.
 Failures after a group goes down appear in the hourly reminder rather than
 generating another immediate alert. With both sites running, a broad outage
 can trigger up to three group alerts per notification channel, plus recoveries
@@ -64,9 +68,10 @@ suppresses internal alerts; public optionally mentions `DISCORD_MENTION`.
 Email is one notification provider for both groups, with no importance
 headers. The T3 Code webhook fires for both groups on tobias only when
 `T3_WEBHOOK_URL` is set in `.env`. Each instance identifies itself; public
-outages normally alert from both sites. When enabled, the peer heartbeat
-reports missing pushes after ~2min. For planned work, schedule maintenance
-for the affected groups on both instances.
+outages normally alert from both sites. When enabled, peer heartbeats run every
+60s with 1 retry (60s) on the receiver, alerting on missing pushes within
+~2–2.5min. For planned work, schedule maintenance for the affected groups on
+both instances.
 
 ## Coverage
 
@@ -105,4 +110,4 @@ sender with the token.
 
 Before relying on alerts, test each notification, trip a temporary failing
 monitor per priority. If peer monitoring is enabled, pause the peer sender for
-two minutes. Back up the volumes before upgrading either image.
+three minutes. Back up the volumes before upgrading either image.
