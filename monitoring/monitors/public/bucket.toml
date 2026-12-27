@@ -1,5 +1,6 @@
 type = "keyword"
 name = "bucket"
 parent_name = "public/group"
-url = "https://bucket.chrissx.de/metrics"
-keyword = "# HELP go_goroutines "
+url = "https://bucket.chrissx.de/"
+accepted_statuscodes = ["400"]
+keyword = "Use POST!"
