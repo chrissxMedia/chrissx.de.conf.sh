@@ -7,6 +7,7 @@ default_settings = '''
 *.retry_interval: 30
 *.max_retries: 0
 *.resend_interval: 120
+http.method: HEAD
 http.timeout: 10
 keyword.timeout: 10
 json-query.timeout: 10

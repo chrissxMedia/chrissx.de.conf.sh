@@ -71,12 +71,14 @@ for the affected groups on both instances.
 ## Coverage
 
 Public HTTP checks follow the hosts' Caddy configurations (omitting duplicate
-aliases such as `pixel.chrissx.de` and `zerm.link`), check TLS, and reject
+aliases such as `pixel.chrissx.de` and `zerm.link`), use `HEAD` by default
+(`zerm.eu` uses `GET` because jasmin rejects `HEAD`), check TLS, and reject
 4xx/5xx except BUcKET, which checks `https://bucket.chrissx.de/` for its `400`
 `"Use POST!"` response. Mail runs an SMTP check on port 25 (tobias only,
 verifying the TLS certificate whenever the server advertises STARTTLS) and TCP
 checks on 465/587/143/993; none test mail delivery. Only tobias checks Mumble
-TCP at `op.chrissx.de:64738`, Home Assistant, and InvenTree. Jana is excluded.
+TCP at `op.chrissx.de:64738`, Home Assistant (`GET /robots.txt`), and InvenTree
+(`HEAD /api/system/health/`). Jana is excluded.
 
 ## Managing
 
