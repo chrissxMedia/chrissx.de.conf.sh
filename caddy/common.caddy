@@ -57,6 +57,8 @@
 
 	log_append client_browser {client_browser}
 	log_append client_os {client_os}
+	@uptime_kuma header_regexp User-Agent ^Uptime-Kuma/
+	log_skip @uptime_kuma
 
 	log {
 		output stdout
