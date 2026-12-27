@@ -130,8 +130,8 @@ click deployment "https://github.com/chrissxMedia/deployment" _blank
 
 | Hostname    | Hardware                                    | Location    | OS                   | Status                | Cost    |
 | ----------- | ------------------------------------------- | ----------- | -------------------- | --------------------- | ------- |
-| ruby        | Hetzner CX23                                | Falkenstein | Ubuntu Server 24.04  | running               | 4.9€/mo |
-| tobias      | Lenovo ThinkCentre M710s                    | Rosenhof    | Ubuntu Server 22.04  | running               | 140€    |
+| ruby        | Hetzner CX23                                | Falkenstein | Debian 13            | running               | 4.9€/mo |
+| tobias      | Lenovo ThinkCentre M710s                    | Rosenhof    | Debian 13            | running               | 140€    |
 | rotmain     | Synology DS1821+, 8x Seagate IronWolf 8TB   | Undisclosed | DSM 7                | running               | 3500€   |
 | veldenstein | Custom (Pentium G4400 based), 4x WD Red 4TB | Rosenhof    | Ubuntu Desktop 22.04 | emergency cold backup | 1000€   |
 
@@ -225,9 +225,11 @@ After `rosenhof.chrissx.de` changes address, restart SSHGuard on both hosts with
 
 [`cloud-init`](ruby/nev.yaml) automatically installs:
 
+- Docker and Compose
 - /var/deployment/conf
 - /etc/docker/daemon.json
 - /root/.gitconfig
+- /var/kct/prod and /var/kct/bottom, owned by UID 1000
 - watchtower
 
 > We use the
