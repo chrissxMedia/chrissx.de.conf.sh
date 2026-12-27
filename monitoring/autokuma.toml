@@ -3,10 +3,10 @@ data_path = "/data"
 on_delete = "delete"
 
 default_settings = '''
-*.interval: 30
-*.retry_interval: 30
-*.max_retries: 0
-*.resend_interval: 120
+*.interval: 80
+*.retry_interval: 20
+*.max_retries: 2
+*.resend_interval: 0
 http.method: HEAD
 http.timeout: 10
 keyword.timeout: 10
