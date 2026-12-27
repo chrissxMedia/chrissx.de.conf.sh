@@ -1,4 +1,6 @@
+# Home Assistant returns 405 on HEAD; /robots.txt is a 25-byte 200 response.
 type = "http"
 name = "home-assistant"
 parent_name = "internal/group"
-url = "https://ha.chrissx.de/"
+url = "https://ha.chrissx.de/robots.txt"
+method = "GET"
